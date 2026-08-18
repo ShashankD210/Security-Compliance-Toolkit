@@ -1,0 +1,17 @@
+---
+- name: Prepare
+  hosts: all
+  become: true
+  tasks:
+    - name: Fix broken dpkg state in container base image
+      ansible.builtin.command: apt-get -f install -y
+      register: apt_fix
+      changed_when: "'0 upgraded' not in apt_fix.stdout"
+      failed_when: false
+
+    - name: Remove broken fuse package if present
+      ansible.builtin.apt:
+        name: fuse
+        state: absent
+        purge: true
+      failed_when: false

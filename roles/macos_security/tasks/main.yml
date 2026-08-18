@@ -1,0 +1,91 @@
+---
+# roles/macos_security/tasks/main.yml
+# Installs and enables the recommended open-source security & compliance
+# baseline on macOS targets via Homebrew and native macOS security features.
+
+- name: Check if Homebrew is installed
+  ansible.builtin.command: command -v brew
+  register: macos_security_brew_check
+  changed_when: false
+
+- name: Install Homebrew if missing  # noqa: command-instead-of-module
+  ansible.builtin.shell:
+    cmd: /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    executable: /bin/bash
+  when: macos_security_brew_check.rc != 0
+  changed_when: true
+  become: false
+
+- name: Install core CLI security tools via Homebrew
+  community.general.homebrew:
+    name:
+      - osquery
+      - wireshark
+      - nmap
+      - gnupg
+      - trivy
+      - grype
+      - semgrep
+      - clamav
+      - restic
+      - git
+      - python3
+    state: present
+  become: false
+
+- name: Install GUI security tools via Homebrew Cask
+  community.general.homebrew_cask:
+    name:
+      - veracrypt
+      - owasp-zap
+      - lulu
+      - blockblock
+      - knockknock
+    state: present
+  become: false
+
+- name: Install Bandit via pip
+  ansible.builtin.command: python3 -m pip install --break-system-packages --ignore-installed bandit
+  become: false
+  register: macos_security_bandit_install
+  changed_when: "'Successfully installed' in macos_security_bandit_install.stdout"
+  failed_when: >
+    macos_security_bandit_install.rc != 0 and
+    'already satisfied' not in macos_security_bandit_install.stdout
+
+- name: Check FileVault status
+  ansible.builtin.command: fdesetup status
+  register: macos_security_filevault_status
+  changed_when: false
+
+- name: Warn if FileVault is not enabled
+  ansible.builtin.debug:
+    msg: >
+      WARNING: FileVault does not appear to be fully enabled on this host.
+      Enable manually via System Settings > Privacy & Security > FileVault,
+      or use 'sudo fdesetup enable' (requires interactive confirmation).
+  when: "'FileVault is On' not in macos_security_filevault_status.stdout"
+
+- name: Check current Application Firewall state
+  ansible.builtin.command: /usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate
+  register: macos_security_firewall_state
+  changed_when: false
+
+- name: Ensure Application Firewall is enabled
+  ansible.builtin.command: /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on
+  when: "'enabled' not in macos_security_firewall_state.stdout"
+  changed_when: true
+
+- name: Note on Santa (binary allowlisting)
+  ansible.builtin.debug:
+    msg: >
+      Santa requires a signed installer package (not available via Homebrew
+      core cask). Download and deploy manually from:
+      https://github.com/google/santa/releases
+
+- name: Note on Wazuh agent
+  ansible.builtin.debug:
+    msg: >
+      Wazuh agent requires a running manager to enroll against and is not
+      installed by this role. See:
+      https://documentation.wazuh.com/current/installation-guide/wazuh-agent/index.html

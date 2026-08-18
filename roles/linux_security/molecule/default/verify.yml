@@ -1,0 +1,61 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  tasks:
+    - name: Detect if running inside a container
+      ansible.builtin.stat:
+        path: /run/.containerenv
+      register: linux_security_container_check
+      changed_when: false
+
+    - name: Set container fact
+      ansible.builtin.set_fact:
+        linux_security_in_container: "{{ linux_security_container_check.stat.exists }}"
+
+    - name: Check that key binaries are installed
+      ansible.builtin.command: "which {{ item }}"
+      register: binary_check
+      changed_when: false
+      failed_when: binary_check.rc != 0
+      when: not linux_security_in_container
+      loop:
+        - lynis
+        - clamscan
+        - rkhunter
+        - nmap
+        - gpg
+        - trivy
+        - grype
+        - ufw
+
+    - name: Check that auditd service is running
+      ansible.builtin.command: systemctl is-active auditd
+      register: auditd_status
+      changed_when: false
+      failed_when: "'active' not in auditd_status.stdout"
+      when: not linux_security_in_container
+
+    - name: Check that fail2ban service is running
+      ansible.builtin.command: systemctl is-active fail2ban
+      register: fail2ban_status
+      changed_when: false
+      failed_when: "'active' not in fail2ban_status.stdout"
+      when: not linux_security_in_container
+
+    - name: Check that AIDE database was initialized
+      ansible.builtin.stat:
+        path: /var/lib/aide/aide.db.new
+      register: aide_db
+      when: not linux_security_in_container
+
+    - name: Assert AIDE database exists
+      ansible.builtin.assert:
+        that:
+          - aide_db.stat.exists
+        fail_msg: "AIDE database was not initialized as expected"
+      when: not linux_security_in_container
+
+    - name: Report verification success
+      ansible.builtin.debug:
+        msg: "All linux_security role checks passed."

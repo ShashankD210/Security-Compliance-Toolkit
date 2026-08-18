@@ -1,0 +1,59 @@
+---
+# roles/windows_security/tasks/main.yml
+# Installs and enables the recommended open-source security & compliance
+# baseline on Windows targets via winget/Chocolatey and native Windows features.
+#
+# Requires: ansible.windows and community.windows collections
+
+- name: Ensure Chocolatey is installed
+  chocolatey.chocolatey.win_chocolatey:
+    name: chocolatey
+    state: present
+
+- name: Install core security tools via Chocolatey
+  chocolatey.chocolatey.win_chocolatey:
+    name: "{{ item }}"
+    state: present
+  loop:
+    - sysinternals
+    - wireshark
+    - nmap
+    - gpg4win
+    - veracrypt
+    - 7zip
+    - zap
+    - trivy
+    - osquery
+    - git
+    - python3
+    - restic
+
+- name: Ensure Windows Defender real-time protection is enabled
+  ansible.windows.win_shell: Set-MpPreference -DisableRealtimeMonitoring $false
+  changed_when: true
+
+- name: Ensure Windows Firewall is enabled for all profiles
+  ansible.windows.win_shell: |
+    Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled True
+  changed_when: true
+
+- name: Install Semgrep and Bandit via pip
+  ansible.windows.win_shell: |
+    python3 -m pip install --break-system-packages --ignore-installed --upgrade pip
+    python3 -m pip install --break-system-packages --ignore-installed --upgrade semgrep bandit
+  changed_when: true
+
+- name: Note on Sysmon configuration
+  ansible.builtin.debug:
+    msg: >
+      Sysinternals suite is installed but Sysmon requires a config XML
+      to be loaded manually (e.g., via 'sysmon64.exe -i sysmonconfig.xml').
+      A well-maintained community config is available at:
+      https://github.com/SwiftOnSecurity/sysmon-config
+
+- name: Note on Wazuh/OSSEC agent
+  ansible.builtin.debug:
+    msg: >
+      Wazuh/OSSEC agents require a running manager to enroll against and
+      are not installed by this role. See:
+      https://documentation.wazuh.com/current/installation-guide/wazuh-agent/index.html

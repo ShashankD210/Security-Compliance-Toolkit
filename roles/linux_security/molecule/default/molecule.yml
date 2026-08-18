@@ -1,0 +1,41 @@
+---
+dependency:
+  name: galaxy
+  options:
+    requirements-file: ../../../requirements.yml
+
+driver:
+  name: docker
+
+platforms:
+  - name: linux-security-instance
+    image: "geerlingguy/docker-ubuntu2204-ansible:latest"
+    command: ${MOLECULE_DOCKER_COMMAND:-""}
+    privileged: true
+    pre_build_image: true
+    cgroupns_mode: host
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+
+provisioner:
+  name: ansible
+  inventory:
+    host_vars:
+      linux-security-instance:
+        ansible_python_interpreter: /usr/bin/python3
+  config_options:
+    defaults:
+      interpreter_python: auto_silent
+      ALLOW_BROKEN_CONDITIONALS: true
+
+verifier:
+  name: ansible
+
+scenario:
+  test_sequence:
+    - dependency
+    - create
+    - prepare
+    - converge
+    - verify
+    - destroy
