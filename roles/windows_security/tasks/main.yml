@@ -29,19 +29,44 @@
     - restic
 
 - name: Ensure Windows Defender real-time protection is enabled
-  ansible.windows.win_shell: Set-MpPreference -DisableRealtimeMonitoring $false
-  changed_when: true
+  ansible.windows.win_powershell:
+    script: |
+      $preference = Get-MpPreference
+      if ($preference.DisableRealtimeMonitoring) {
+        Set-MpPreference -DisableRealtimeMonitoring $false
+        $Ansible.Changed = $true
+      } else {
+        $Ansible.Changed = $false
+      }
 
 - name: Ensure Windows Firewall is enabled for all profiles
-  ansible.windows.win_shell: |
-    Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled True
-  changed_when: true
+  ansible.windows.win_powershell:
+    script: |
+      $profiles = Get-NetFirewallProfile -Profile Domain,Public,Private
+      if (@($profiles | Where-Object { -not $_.Enabled }).Count -gt 0) {
+        Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled True
+        $Ansible.Changed = $true
+      } else {
+        $Ansible.Changed = $false
+      }
 
-- name: Install Semgrep and Bandit via pip
-  ansible.windows.win_shell: |
-    python3 -m pip install --break-system-packages --ignore-installed --upgrade pip
-    python3 -m pip install --break-system-packages --ignore-installed --upgrade semgrep bandit
-  changed_when: true
+- name: Install Semgrep and Bandit via pip when missing
+  ansible.windows.win_powershell:
+    script: |
+      $python = Get-Command python3 -ErrorAction SilentlyContinue
+      if (-not $python) { $python = Get-Command python -ErrorAction Stop }
+      $missing = @()
+      foreach ($package in @('semgrep', 'bandit')) {
+        & $python.Source -m pip show $package *> $null
+        if ($LASTEXITCODE -ne 0) { $missing += $package }
+      }
+      if ($missing.Count -gt 0) {
+        & $python.Source -m pip install --upgrade $missing
+        if ($LASTEXITCODE -ne 0) { throw "pip failed to install: $($missing -join ', ')" }
+        $Ansible.Changed = $true
+      } else {
+        $Ansible.Changed = $false
+      }
 
 - name: Note on Sysmon configuration
   ansible.builtin.debug:
