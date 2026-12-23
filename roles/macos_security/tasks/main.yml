@@ -10,6 +10,8 @@
   register: macos_security_brew_check
   changed_when: false
   failed_when: false
+  environment:
+    PATH: "{{ ansible_env.PATH }}:/opt/homebrew/bin:/usr/local/bin"
 
 - name: Install Homebrew if missing  # noqa: command-instead-of-module
   ansible.builtin.shell:
