@@ -2,20 +2,21 @@
 
 ## Supported Versions
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
-
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+This project is maintained on the default branch. Security fixes are applied
+to the latest version available from that branch. Older releases are supported
+only when explicitly stated in their release notes.
 
 ## Reporting a Vulnerability
 
-Use this section to tell people how to report a vulnerability.
+Please do not report security vulnerabilities in public issues.
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Use GitHub's private vulnerability reporting for this repository (the
+**Security** tab → **Report a vulnerability**) when it is enabled. Include
+the affected version or commit, impact, reproduction steps, and any suggested
+mitigation. Avoid including live credentials, personal data, or production
+secrets in the report.
+
+The maintainers will acknowledge a report as soon as practical, assess its
+severity and reproducibility, and coordinate a fix and disclosure timeline
+with the reporter. Please allow reasonable time for remediation before
+public disclosure.

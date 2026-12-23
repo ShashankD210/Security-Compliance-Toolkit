@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Ansible
+.retry
+*.retry
+.vault_pass
+
+# Test and build artifacts
+.molecule/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Local inventories and secrets
+inventory/hosts.local.ini
+group_vars/**/vault.yml

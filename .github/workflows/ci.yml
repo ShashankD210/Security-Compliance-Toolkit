@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "hardening/**"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  python-and-shell:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install validation dependencies
+        run: |
+          python -m pip install --upgrade pip PyYAML ansible
+          ansible-galaxy collection install -r requirements.yml
+      - name: Test report converter
+        run: python -m unittest discover -s tests -v
+      - name: Compile Python sources
+        run: python -m compileall -q scripts tests
+      - name: Check shell syntax
+        run: |
+          bash -n scripts/linux/install_security_tools.sh
+          bash -n scripts/macos/install_security_tools.sh
+      - name: Validate YAML and Ansible playbook
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import yaml
+
+          for path in Path(".").rglob("*.yml"):
+              if ".git" not in path.parts:
+                  with path.open(encoding="utf-8") as stream:
+                      list(yaml.safe_load_all(stream))
+          PY
+          ansible-playbook -i inventory/hosts.ini --syntax-check site.yml
+
+  windows-script:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Parse PowerShell installer
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            "$PWD/scripts/windows/install_security_tools.ps1",
+            [ref]$tokens,
+            [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_ }
+            exit 1
+          }

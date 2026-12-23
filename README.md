@@ -94,44 +94,39 @@ installer steps use `creates:` guards where possible).
 
 ## CI / Testing
 
-`.github/workflows/ci.yml` runs on every push/PR to `main`:
+The GitHub Actions workflow in `.github/workflows/ci.yml` runs on pushes to
+`main` and hardening branches, and on pull requests targeting `main`.
 
-| Job | What it does | Runner |
+| Job | What it validates | Runner |
 |---|---|---|
-| `lint` | `yamllint` + `ansible-lint` across the whole repo; parses the standalone Windows PowerShell installer for syntax errors | `ubuntu-latest` |
-| `molecule-linux` | Full Molecule convergence + verify test for `linux_security` role in a real Docker container (installs packages, checks services are running, confirms AIDE DB init). The role is container-aware: it detects Docker/Podman and tolerates missing systemd services during CI. | `ubuntu-latest` + Docker |
-| `test-macos-role` | Runs the `macos_security` role for real (not mocked) directly on a `macos-latest` GitHub-hosted runner via local connection | `macos-latest` |
-| `bash-syntax-check` | `bash -n` syntax validation of the standalone Linux/macOS installer scripts | `ubuntu-latest` |
+| `python-and-shell` | Report-converter regression tests, Python compilation, Linux/macOS shell syntax, YAML parsing, Ansible collection installation, and playbook syntax | `ubuntu-latest` |
+| `windows-script` | PowerShell parser validation of the standalone Windows installer | `windows-latest` |
 
-**Windows role** is not end-to-end tested in CI (Docker can't run licensed
-Windows guests, and GitHub's `windows-latest` runners don't support nested
-Ansible-over-WinRM well against themselves). See
-`roles/windows_security/molecule/default/README.md` for options if you need
-real convergence testing (Vagrant with a licensed box, or a cloud VM torn
-down after each run).
+These checks are static and syntax-level validation. They do not prove that
+every installer succeeds on every supported operating-system release, nor do
+they replace staged testing on disposable Linux, Windows, and macOS hosts.
 
-### Local Molecule usage (Linux role)
+### Optional local Molecule usage (Linux role)
 
-```
-    pip install --break-system-packages --ignore-installed "molecule[docker]" ansible docker
-cd roles/linux_security
-molecule test        # full converge + verify + destroy cycle
-molecule converge     # just apply the role, leave the container running
-molecule verify       # run only the assertions
-molecule destroy      # tear down
+The Linux role includes a Docker-based Molecule scenario. Run it from
+`roles/linux_security` after installing the relevant dependencies:
+
+```bash
+pip install "molecule[docker]" ansible docker
+ansible-galaxy collection install -r ../../../requirements.yml
+molecule test
 ```
 
-> **Note:** The `molecule test` sequence skips `idempotence` and `dependency`
-> steps by default in this project because the Docker test environment lacks
-> systemd services (auditd, fail2ban, apparmor) and some packages differ from
-> a real host. On real hardware, the role is fully idempotent.
+The container scenario intentionally skips systemd and host-firewall
+configuration. Validate those controls on a disposable Linux VM before
+production rollout. Windows and macOS role convergence also require native
+or appropriately licensed test hosts; syntax checks alone are insufficient.
 
-### Config files
+### Configuration files
 
-- `.yamllint` — relaxed line-length (120 cols), consistent truthy handling
-- `.ansible-lint` — excludes `.github/` and `molecule/` from lint scope,
-  skips the `yaml[line-length]` rule (handled by yamllint instead)
-- `requirements.yml` — pinned minimum versions for required collections
+- `requirements.yml` — Ansible collection dependencies.
+- `.gitignore` — excludes Python bytecode, local inventories, and generated
+  test/build artifacts.
 
 ## Reports
 
