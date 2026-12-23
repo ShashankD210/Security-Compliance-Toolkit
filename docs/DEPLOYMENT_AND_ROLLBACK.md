@@ -2,8 +2,8 @@
 
 ## Before deployment
 
-1. Confirm the target OS/version is supported and that a tested backup or VM
-   snapshot exists. Confirm console/out-of-band access for remote systems.
+1. Confirm the target OS/version is supported (Debian/Ubuntu for the current
+   Linux role) and that a tested backup or VM snapshot exists. Confirm console/out-of-band access for remote systems.
 2. Review the inventory, SSH/WinRM settings, privilege escalation, and vaulted
    secrets. Never commit live credentials.
 3. Pin and install the collections with `ansible-galaxy collection install -r

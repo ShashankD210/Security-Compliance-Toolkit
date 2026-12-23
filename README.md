@@ -1,7 +1,7 @@
 # Security & Compliance Toolkit
 
-An Ansible-based security baseline and audit toolkit for Linux, Windows, and
-macOS. It includes standalone installers, report conversion, optional CIS-
+An Ansible-based security baseline and audit toolkit for Debian/Ubuntu Linux,
+Windows, and macOS. It includes standalone installers, report conversion, optional CIS-
 inspired Linux controls, vulnerability scanning, and integration helpers.
 
 ## Quick start
@@ -21,13 +21,17 @@ packages; do not run it blindly against production.
 
 ## Reproducible dependencies
 
-`requirements.yml` pins every Ansible collection to an exact version.
-Upgrade pins deliberately and validate with the CI workflow before rollout.
+`requirements.yml` pins every Ansible collection to an exact version. The Linux
+role also pins Trivy and Grype releases in `roles/linux_security/defaults/main.yml`.
+The Ansible Python package itself is not yet locked to an exact version; create
+and test a Python dependency lock before production rollout.
 
 ## Optional CIS-inspired Linux profile
 
-The opt-in `cis_baseline` role currently applies a conservative subset of
-kernel hardening settings mapped to common CIS Level 1 server guidance.
+The Linux role currently supports Debian and Ubuntu only; it now fails fast on
+other distributions instead of attempting incompatible apt tasks. The opt-in
+`cis_baseline` role applies a conservative subset of kernel hardening settings
+mapped to common CIS Level 1 server guidance.
 Enable with `cis_baseline_enabled: true` in Linux group vars. The profile is
 not a full CIS benchmark, certification, or complete audit; consult
 [Security hardening](docs/SECURITY_HARDENING.md) and validate against the exact
@@ -89,7 +93,7 @@ GitHub Actions validates Python tests on Linux, Windows, and macOS; checks
 shell/PowerShell syntax; installs pinned Ansible collections; validates YAML
 and playbook syntax; and checks the development Compose configuration.
 These are native-runner smoke/regression checks, not full privileged installer
-convergence tests. Real integration testing still requires disposable,
+convergence tests. The CI workflow uses Node 24-compatible GitHub Actions. Real integration testing still requires disposable,
 licensed Windows/macOS hosts and a Linux VM.
 
 ## Scheduled assessments
