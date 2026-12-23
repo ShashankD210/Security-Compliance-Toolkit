@@ -63,8 +63,8 @@ as `failed`, with the last output lines printed for troubleshooting.
 
 ```bash
 chmod 600 /secure/path/audit-private.pem
-scripts/sign-audit-report.sh sign reports/audit.json /secure/path/audit-private.pem
-scripts/sign-audit-report.sh verify reports/audit.json /secure/path/audit-public.pem
+bash scripts/sign-audit-report.sh sign reports/audit.json /secure/path/audit-private.pem
+bash scripts/sign-audit-report.sh verify reports/audit.json /secure/path/audit-public.pem
 ```
 
 Keep private keys outside the repository. Detached signatures detect changes;
