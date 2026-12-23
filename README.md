@@ -109,3 +109,7 @@ Installer reports are generated locally by the platform roles/scripts.
 Deployment, rollback, Wazuh, CIS profile scope, and signing limitations are
 documented under `docs/`, including [the deployment and rollback runbook](docs/DEPLOYMENT_AND_ROLLBACK.md). GitHub Pages is not a deployment target: this is
 infrastructure automation, not a static website.
+
+## Release hardening follow-up
+
+See [release gates and integration testing](docs/RELEASE_GATES_AND_INTEGRATION.md) and [CodeQL setup guidance](docs/CODEQL_SETUP.md). Hash-locked Python dependency refreshes are prepared by the reviewed workflow in `.github/workflows/dependency-lock.yml`.
