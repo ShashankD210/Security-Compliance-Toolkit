@@ -13,9 +13,9 @@ For the current configuration:
 1. Keep GitHub's default CodeQL setup enabled.
 2. In Settings -> Code security and analysis -> CodeQL analysis, verify that the
    default setup is enabled for both GitHub Actions and Python.
-3. Open a test pull request and inspect the Checks tab for the exact CodeQL
-   status context emitted by default setup.
-4. Add that exact context as a required status check in the `main` ruleset.
+3. A test PR after removing the advanced workflow surfaced the default-setup
+   check contexts `Analyze (actions)` and `Analyze (python)`.
+4. Add both exact contexts as required status checks in the `main` ruleset.
 5. Verify a deliberately failing test branch is blocked from merging before
    treating this as a release gate.
 
