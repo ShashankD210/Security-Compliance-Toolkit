@@ -9,8 +9,7 @@ to require these exact check names before merge:
 - `CI / windows-native`
 - `CI / macos-native`
 - `Security scanning / trivy`
-- `CodeQL / Analyze (actions)`
-- `CodeQL / Analyze (python)`
+- The exact CodeQL default-setup status context displayed in a test pull request (do not guess this name).
 
 Also enable:
 - Require a pull request before merging.
@@ -23,7 +22,7 @@ The `main` branch is marked protected, but the only readable active repository r
 
 ## Python dependency policy
 
-`requirements-ci.txt` pins the direct CI dependencies to exact versions. It is not yet a complete hash-locked transitive requirements file. Do not treat it as a production lock. Generate `requirements-ci.lock` with a pinned pip-tools version and `pip-compile --generate-hashes`, review the complete transitive graph, and validate installation on Linux, Windows, and macOS before switching CI to `pip install --require-hashes -r requirements-ci.lock`. Keep the input file and lock in the same change, and update through reviewed Dependabot or scheduled maintenance PRs.
+`requirements-ci.txt` and `requirements-windows-ci.txt` are exact-version input files, not hash locks. The new `Refresh Python dependency locks` workflow runs weekly or manually, uses pinned pip-tools 7.7.0, generates `requirements-ci.lock` and `requirements-windows-ci.lock` with `--generate-hashes`, and opens a review PR rather than pushing lock changes directly to `main`. After that PR is reviewed and merged, switch the CI jobs to `pip install --require-hashes -r requirements-ci.lock` (and the Windows equivalent). Verify the locks install on Linux, Windows, and macOS before treating them as production locks.
 
 ## Disposable operating-system integration lab
 
