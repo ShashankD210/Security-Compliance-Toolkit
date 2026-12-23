@@ -21,10 +21,12 @@ jobs:
           python -m pip install --upgrade pip ansible PyYAML
           ansible-galaxy collection install -r requirements.yml
       - name: Validate playbook and run local control-node checks
+        id: validate
         run: |
           ansible-playbook -i inventory/hosts.ini --syntax-check site.yml
           ansible localhost -i localhost, -c local -m ansible.builtin.setup
       - name: Run report and configuration unit tests
+        id: tests
         run: python -m unittest discover -s tests -v
       - name: Generate assessment summary
         if: always()
@@ -34,8 +36,8 @@ jobs:
             echo
             echo "- Commit: $GITHUB_SHA"
             echo "- Workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-            echo "- Playbook syntax and localhost facts: completed in preceding validation step"
-            echo "- Unit tests: completed in preceding validation step"
+            echo "- Playbook syntax and localhost facts: ${{ steps.validate.outcome }}"
+            echo "- Unit tests: ${{ steps.tests.outcome }}"
             echo "- Scope: repository/control-node checks only; no production endpoint was contacted"
           } > compliance-assessment.md
       - name: Upload assessment evidence
