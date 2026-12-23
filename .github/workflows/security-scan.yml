@@ -16,7 +16,7 @@ jobs:
   trivy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Scan filesystem dependencies and secrets
         id: filesystem
         continue-on-error: true
@@ -33,7 +33,7 @@ jobs:
             --output /work/trivy-config.json --exit-code 1 .
       - name: Preserve scan evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: trivy-results-${{ github.run_number }}
           path: |
