@@ -1,0 +1,2 @@
+# Windows native smoke tests only need YAML parsing; Ansible control nodes are POSIX.
+PyYAML==6.0.5

@@ -1,0 +1,31 @@
+# CIS profile manifest template — governance metadata only.
+# Copy this file per distribution and benchmark release after validation.
+profile:
+  id: "cis-inspired-debian12-server-v1"
+  benchmark: "CIS Debian Linux Benchmark"
+  benchmark_version: "REPLACE_WITH_VALIDATED_VERSION"
+  distribution: "Debian"
+  distribution_version: "12"
+  toolkit_revision: "REPLACE_WITH_TESTED_COMMIT"
+  status: "draft"
+  disclaimer: "Not a CIS certification or complete benchmark implementation."
+
+controls:
+  - id: "EXAMPLE-1.1"
+    title: "Example control — replace with an actual benchmark control"
+    applicability: "server"
+    implementation: "not_implemented"
+    rationale: "Document why the control applies or does not apply."
+    evidence:
+      path: null
+      collection_method: "Define a reproducible evidence command."
+      expected: "Define the expected state."
+    validation:
+      test: "Add an automated test before changing implementation to implemented."
+      last_validated: null
+    exception:
+      status: "none"
+      owner: null
+      reason: null
+      expires: null
+      compensating_control: null

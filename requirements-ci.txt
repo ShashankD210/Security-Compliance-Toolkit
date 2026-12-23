@@ -1,0 +1,7 @@
+# Exact top-level CI dependency versions. This file is version-pinned but
+# intentionally not yet a complete --require-hashes transitive lock.
+# A fully hash-locked file must be generated and tested on the supported
+# Python/platform matrix before production rollout.
+ansible==15.1.0
+ansible-core==2.22.1
+PyYAML==6.0.5
