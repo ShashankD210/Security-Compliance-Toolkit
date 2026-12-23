@@ -103,5 +103,5 @@ inventory, vaulted credentials, and an approved maintenance window.
 
 Installer reports are generated locally by the platform roles/scripts.
 Deployment, rollback, Wazuh, CIS profile scope, and signing limitations are
-documented under `docs/`. GitHub Pages is not a deployment target: this is
+documented under `docs/`, including [the deployment and rollback runbook](docs/DEPLOYMENT_AND_ROLLBACK.md). GitHub Pages is not a deployment target: this is
 infrastructure automation, not a static website.
