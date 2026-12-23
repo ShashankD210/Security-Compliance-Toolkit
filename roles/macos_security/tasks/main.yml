@@ -4,9 +4,12 @@
 # baseline on macOS targets via Homebrew and native macOS security features.
 
 - name: Check if Homebrew is installed
-  ansible.builtin.command: command -v brew
+  ansible.builtin.shell: command -v brew
+  args:
+    executable: /bin/bash
   register: macos_security_brew_check
   changed_when: false
+  failed_when: false
 
 - name: Install Homebrew if missing  # noqa: command-instead-of-module
   ansible.builtin.shell:
@@ -32,6 +35,8 @@
       - python3
     state: present
   become: false
+  environment:
+    PATH: "{{ ansible_env.PATH }}:/opt/homebrew/bin:/usr/local/bin"
 
 - name: Install GUI security tools via Homebrew Cask
   community.general.homebrew_cask:
@@ -43,6 +48,8 @@
       - knockknock
     state: present
   become: false
+  environment:
+    PATH: "{{ ansible_env.PATH }}:/opt/homebrew/bin:/usr/local/bin"
 
 - name: Install Bandit via pip
   ansible.builtin.command: python3 -m pip install --break-system-packages --ignore-installed bandit
