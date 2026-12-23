@@ -30,10 +30,10 @@ upgrade vulnerable dependencies rather than suppressing broad classes.
 
 ## Audit report signing
 
-Use `scripts/sign-audit-report.sh sign report.json /secure/path/private.pem`
+Use `bash scripts/sign-audit-report.sh sign report.json /secure/path/private.pem`
 and distribute the public key separately. The script requires private-key
 file mode 0600 and creates a detached `.sig` file. Verify with
-`scripts/sign-audit-report.sh verify report.json public.pem`.
+`bash scripts/sign-audit-report.sh verify report.json public.pem`.
 
 A signature makes later modification detectable; it does not make a local file
 immutable. For tamper-resistant retention, store report and signature in an

@@ -43,6 +43,7 @@ jobs:
           ansible-playbook -i inventory/hosts.ini --syntax-check site.yml
       - name: Verify development container definition
         run: docker compose -f compose.dev.yml config --quiet
+          docker compose -f compose.dev.yml build
 
   windows-native:
     runs-on: windows-latest

@@ -21,14 +21,14 @@ jobs:
         id: filesystem
         continue-on-error: true
         run: |
-          docker run --rm -v "$PWD:/work" -w /work aquasec/trivy:0.59.1 \
+          docker run --rm -v "$PWD:/work" -w /work aquasec/trivy:0.77.0 \
             fs --scanners vuln,misconfig,secret --severity HIGH,CRITICAL \
             --format json --output /work/trivy-filesystem.json --exit-code 1 .
       - name: Scan IaC and configuration
         id: configuration
         continue-on-error: true
         run: |
-          docker run --rm -v "$PWD:/work" -w /work aquasec/trivy:0.59.1 \
+          docker run --rm -v "$PWD:/work" -w /work aquasec/trivy:0.77.0 \
             config --severity HIGH,CRITICAL --format json \
             --output /work/trivy-config.json --exit-code 1 .
       - name: Preserve scan evidence
