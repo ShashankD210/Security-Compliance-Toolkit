@@ -1,32 +1,21 @@
 ---
-# Security & Compliance Open-Source Toolkit — Master Playbook
-#
-# Deploys OS-appropriate security & compliance tooling to hosts grouped
-# in the inventory as [linux], [windows], [macos].
-#
-# Usage:
-#   ansible-playbook -i inventory/hosts.ini site.yml
-#
-# Requirements:
-#   - Linux targets: SSH access, Python 3 on target
-#   - Windows targets: WinRM configured (see inventory/hosts.ini comments)
-#   - macOS targets: SSH access, Python 3 on target (Homebrew installed by role)
-#
-# Install collections first:
-#   ansible-galaxy collection install ansible.windows community.windows community.general
+# Security & Compliance Toolkit — cross-platform master playbook.
+# Install exact collection versions with: ansible-galaxy collection install -r requirements.yml
 
-- name: Apply security & compliance baseline to Linux hosts
+- name: Apply security baseline to Linux hosts
   hosts: linux
   become: true
   roles:
     - linux_security
+    - role: cis_baseline
+      when: cis_baseline_enabled | default(false) | bool
 
-- name: Apply security & compliance baseline to Windows hosts
+- name: Apply security baseline to Windows hosts
   hosts: windows
   roles:
     - windows_security
 
-- name: Apply security & compliance baseline to macOS hosts
+- name: Apply security baseline to macOS hosts
   hosts: macos
   become: true
   roles:

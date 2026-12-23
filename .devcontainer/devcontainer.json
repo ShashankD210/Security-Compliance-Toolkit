@@ -1,0 +1,7 @@
+{
+  "name": "Security Compliance Toolkit",
+  "dockerComposeFile": "../compose.dev.yml",
+  "service": "toolkit-dev",
+  "workspaceFolder": "/workspace",
+  "shutdownAction": "stopCompose"
+}

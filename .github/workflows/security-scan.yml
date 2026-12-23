@@ -1,0 +1,46 @@
+name: Security scanning
+
+on:
+  push:
+    branches: [main, "enhancement/**"]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "23 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trivy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan filesystem dependencies and secrets
+        id: filesystem
+        continue-on-error: true
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work aquasec/trivy:0.59.1 \
+            fs --scanners vuln,misconfig,secret --severity HIGH,CRITICAL \
+            --format json --output /work/trivy-filesystem.json --exit-code 1 .
+      - name: Scan IaC and configuration
+        id: configuration
+        continue-on-error: true
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work aquasec/trivy:0.59.1 \
+            config --severity HIGH,CRITICAL --format json \
+            --output /work/trivy-config.json --exit-code 1 .
+      - name: Preserve scan evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-results-${{ github.run_number }}
+          path: |
+            trivy-filesystem.json
+            trivy-config.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Fail if either scan found blocking findings
+        if: steps.filesystem.outcome == 'failure' || steps.configuration.outcome == 'failure'
+        run: exit 1

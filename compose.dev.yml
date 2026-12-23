@@ -1,0 +1,12 @@
+services:
+  toolkit-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    environment:
+      ANSIBLE_HOST_KEY_CHECKING: "True"
+    tty: true
+    stdin_open: true

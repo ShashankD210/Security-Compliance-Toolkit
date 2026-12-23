@@ -1,170 +1,107 @@
-# Security & Compliance Toolkit — Ansible Playbook
+# Security & Compliance Toolkit
 
-Cross-platform deployment of the open-source security & compliance stack
-to Linux, Windows, and macOS hosts.
+An Ansible-based security baseline and audit toolkit for Linux, Windows, and
+macOS. It includes standalone installers, report conversion, optional CIS-
+inspired Linux controls, vulnerability scanning, and integration helpers.
 
-## Structure
-
-```
-ansible-security-toolkit/
-├── site.yml                          # Master playbook
-├── requirements.yml                  # Pinned collection versions
-├── .yamllint / .ansible-lint         # Lint configs
-├── .github/workflows/ci.yml          # CI pipeline (lint + Molecule + macOS runner)
-├── inventory/
-│   └── hosts.ini                     # Example inventory (edit with real hosts)
-├── docs/                             # Documentation and framework mappings
-│   ├── Compliance_Framework_Mapping.md
-│   └── Security_Compliance_OpenSource_Toolkit.md
-├── scripts/                          # Standalone installer scripts (also usable on their own)
-│   ├── report-converter.py           # Convert existing Markdown reports to JSON/HTML
-│   ├── linux/install_security_tools.sh
-│   ├── windows/install_security_tools.ps1
-│   └── macos/install_security_tools.sh
-└── roles/
-    ├── linux_security/tasks/main.yml
-    ├── linux_security/molecule/default/   # Molecule test scenario
-    ├── windows_security/tasks/main.yml
-    ├── windows_security/molecule/default/README.md  # Why Docker can't test this
-    ├── macos_security/tasks/main.yml
-    └── macos_security/molecule/default/README.md    # Why Docker can't test this
-```
-
-## Prerequisites
-
-1. Ansible installed on your control node:
-   ```
-   pip install ansible --break-system-packages
-   ```
-
-2. Required collections:
-   ```
-   ansible-galaxy collection install -r requirements.yml
-   ```
-
-3. Connectivity:
-   - **Linux/macOS targets**: SSH access (key-based auth recommended)
-   - **Windows targets**: WinRM enabled — see
-     https://docs.ansible.com/ansible/latest/os_guide/windows_setup.html
-
-## Usage
-
-1. Edit `inventory/hosts.ini` with your real host IPs/hostnames and credentials
-   (use `ansible-vault` for secrets — do not commit plaintext passwords).
-
-2. Run the full playbook:
-   ```
-   ansible-playbook -i inventory/hosts.ini site.yml
-   ```
-
-3. Run against a single OS group only:
-   ```
-   ansible-playbook -i inventory/hosts.ini site.yml --limit linux
-   ansible-playbook -i inventory/hosts.ini site.yml --limit windows
-   ansible-playbook -i inventory/hosts.ini site.yml --limit macos
-   ```
-
-4. Dry run (check mode) first, recommended before any production rollout:
-   ```
-   ansible-playbook -i inventory/hosts.ini site.yml --check
-   ```
-
-## What this does NOT do
-
-Server/appliance-based tools are intentionally excluded from automated
-install because they require dedicated infrastructure decisions
-(sizing, storage, network placement):
-
-- Wazuh manager (SIEM backend)
-- HashiCorp Vault (secrets management backend)
-- Keycloak (IAM/SSO backend)
-- OpenVAS/Greenbone (vulnerability management backend)
-- pfSense/OPNsense (firewall appliance)
-- Elastic Stack / OpenSearch (log aggregation backend)
-
-Each role prints guidance/links for these where relevant. Deploy these
-separately, then point Linux/Windows/macOS agents (Wazuh agent, osquery,
-etc.) at them.
-
-## Idempotency
-
-All tasks are written to be safely re-run (`ansible.builtin.apt`,
-`win_chocolatey`, and `homebrew` modules are idempotent by design; shell-based
-installer steps use `creates:` guards where possible).
-
-## CI / Testing
-
-The GitHub Actions workflow in `.github/workflows/ci.yml` runs on pushes to
-`main` and hardening branches, and on pull requests targeting `main`.
-
-| Job | What it validates | Runner |
-|---|---|---|
-| `python-and-shell` | Report-converter regression tests, Python compilation, Linux/macOS shell syntax, YAML parsing, Ansible collection installation, and playbook syntax | `ubuntu-latest` |
-| `windows-script` | PowerShell parser validation of the standalone Windows installer | `windows-latest` |
-
-These checks are static and syntax-level validation. They do not prove that
-every installer succeeds on every supported operating-system release, nor do
-they replace staged testing on disposable Linux, Windows, and macOS hosts.
-
-### Optional local Molecule usage (Linux role)
-
-The Linux role includes a Docker-based Molecule scenario. Run it from
-`roles/linux_security` after installing the relevant dependencies:
+## Quick start
 
 ```bash
-pip install "molecule[docker]" ansible docker
-ansible-galaxy collection install -r ../../../requirements.yml
-molecule test
+python -m pip install ansible
+ansible-galaxy collection install -r requirements.yml
+# Edit inventory/hosts.ini; keep credentials in Ansible Vault or a secret store.
+ansible-playbook -i inventory/hosts.ini site.yml --check --diff
+ansible-playbook -i inventory/hosts.ini site.yml
 ```
 
-The container scenario intentionally skips systemd and host-firewall
-configuration. Validate those controls on a disposable Linux VM before
-production rollout. Windows and macOS role convergence also require native
-or appropriately licensed test hosts; syntax checks alone are insufficient.
+Limit to one platform with `--limit linux`, `--limit windows`, or
+`--limit macos`. Review the inventory and use a disposable staging host
+before production. The playbook changes host security settings and installs
+packages; do not run it blindly against production.
 
-### Configuration files
+## Reproducible dependencies
 
-- `requirements.yml` — Ansible collection dependencies.
-- `.gitignore` — excludes Python bytecode, local inventories, and generated
-  test/build artifacts.
+`requirements.yml` pins every Ansible collection to an exact version.
+Upgrade pins deliberately and validate with the CI workflow before rollout.
 
-## Reports
+## Optional CIS-inspired Linux profile
 
-Every installation, scan, and playbook run generates reports in three formats
-for audits and troubleshooting.
+The opt-in `cis_baseline` role currently applies a conservative subset of
+kernel hardening settings mapped to common CIS Level 1 server guidance.
+Enable with `cis_baseline_enabled: true` in Linux group vars. The profile is
+not a full CIS benchmark, certification, or complete audit; consult
+[Security hardening](docs/SECURITY_HARDENING.md) and validate against the exact
+distribution and benchmark version before use.
 
-| Platform | Markdown | JSON | HTML |
-|---|---|---|---|
-| **Linux** (Ansible role) | `/var/log/security-toolkit/install-report.md` | `/var/log/security-toolkit/install-report.json` | `/var/log/security-toolkit/install-report.html` |
-| **Linux** (standalone script) | `/var/log/security-toolkit/install-report-<timestamp>.md` | `/var/log/security-toolkit/install-report-<timestamp>.json` | `/var/log/security-toolkit/install-report-<timestamp>.html` |
-| **macOS** (standalone script) | `/usr/local/var/log/security-toolkit/install-report-<timestamp>.md` | `/usr/local/var/log/security-toolkit/install-report-<timestamp>.json` | `/usr/local/var/log/security-toolkit/install-report-<timestamp>.html` |
-| **Windows** (PowerShell script) | `C:\ProgramData\SecurityToolkit\Reports\install-report-<timestamp>.md` | `C:\ProgramData\SecurityToolkit\Reports\install-report-<timestamp>.json` | `C:\ProgramData\SecurityToolkit\Reports\install-report-<timestamp>.html` |
+## Vulnerability scanning
 
-Report contents include:
-- Installations performed (packages, tools, versions where available)
-- Scan results (Lynis, AIDE, ClamAV freshclam)
-- Service statuses (auditd, fail2ban, ufw, apparmor)
-- Next steps and manual follow-ups
+GitHub Actions runs Trivy filesystem and IaC/configuration scans on pushes,
+pull requests, weekly schedule, and manual dispatch. HIGH and CRITICAL
+findings fail the scan. Review and remediate findings rather than globally
+suppressing scanner output.
 
-The HTML report includes styled sections for easy reading in a browser. The JSON report is machine-readable for integration with dashboards or audit tools.
+## Wazuh
 
-### Batch converting existing reports
+The toolkit does not deploy the Wazuh manager. Deploy the manager separately,
+install supported endpoint agents, then configure their manager address with
+`scripts/configure-wazuh-agent.py`. See [Wazuh integration](docs/WAZUH_INTEGRATION.md).
+No endpoint is enrolled or connected automatically by CI.
 
-If you have existing Markdown reports from previous runs, convert them all to JSON and HTML with:
+## Installation failure reports
+
+Wrap a command to capture its exit status, combined output, and a JSON result:
 
 ```bash
-python3 scripts/report-converter.py /var/log/security-toolkit/
-python3 scripts/report-converter.py /usr/local/var/log/security-toolkit/
-python3 scripts/report-converter.py "C:/ProgramData/SecurityToolkit/Reports/"
+python3 scripts/run-installation.py --report reports/result.json \
+  --log reports/install.log -- ansible-playbook -i inventory/hosts.ini site.yml
 ```
 
-The converter preserves the original Markdown file and writes `.json` and `.html` files in the same directory.
+The wrapper returns the installer's exit code. A non-zero result is recorded
+as `failed`, with the last output lines printed for troubleshooting.
 
-## Known Issues & Fixes Applied
+## Signed audit reports
 
-- **macOS Homebrew detection**: Fixed to support both Apple Silicon (`/opt/homebrew/bin/brew`)
-  and Intel Macs (`/usr/local/bin/brew`) by using `command -v brew` instead of a hardcoded path.
-- **Windows Python install**: Fixed Chocolatey package from `python` (Python 2.7) to `python3`,
-  and updated all pip invocations to use `python3 -m pip`.
-- **Linux container testing**: Added container detection (`/run/.containerenv`) so the role
-  gracefully skips systemd-dependent tasks when running inside Docker/Podman during CI.
+```bash
+chmod 600 /secure/path/audit-private.pem
+scripts/sign-audit-report.sh sign reports/audit.json /secure/path/audit-private.pem
+scripts/sign-audit-report.sh verify reports/audit.json /secure/path/audit-public.pem
+```
+
+Keep private keys outside the repository. Detached signatures detect changes;
+for tamper-resistant retention, use versioned object storage with retention
+lock/WORM and tightly scoped delete permissions. See
+[Security hardening](docs/SECURITY_HARDENING.md).
+
+## Development environment
+
+Requirements: Docker Engine and Docker Compose v2.
+
+```bash
+docker compose -f compose.dev.yml build
+docker compose -f compose.dev.yml run --rm toolkit-dev
+```
+
+The repository also includes a VS Code Dev Container definition.
+
+## CI and native platform validation
+
+GitHub Actions validates Python tests on Linux, Windows, and macOS; checks
+shell/PowerShell syntax; installs pinned Ansible collections; validates YAML
+and playbook syntax; and checks the development Compose configuration.
+These are native-runner smoke/regression checks, not full privileged installer
+convergence tests. Real integration testing still requires disposable,
+licensed Windows/macOS hosts and a Linux VM.
+
+## Scheduled assessments
+
+The scheduled workflow runs weekly repository-level validation and publishes
+a short-lived artifact. It does not connect to production endpoints. To assess
+real hosts, run Ansible from a secured self-hosted runner with a protected
+inventory, vaulted credentials, and an approved maintenance window.
+
+## Reports and deployment guidance
+
+Installer reports are generated locally by the platform roles/scripts.
+Deployment, rollback, Wazuh, CIS profile scope, and signing limitations are
+documented under `docs/`, including [the deployment and rollback runbook](docs/DEPLOYMENT_AND_ROLLBACK.md). GitHub Pages is not a deployment target: this is
+infrastructure automation, not a static website.
