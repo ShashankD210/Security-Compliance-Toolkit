@@ -1,0 +1,10 @@
+---
+# Opt-in CIS-inspired Linux controls. Review against your exact CIS benchmark
+# version and distribution before enabling in production.
+cis_baseline_enabled: false
+cis_baseline_profile: level1_server
+cis_baseline_sysctls:
+  - { name: kernel.randomize_va_space, value: "2" }
+  - { name: kernel.dmesg_restrict, value: "1" }
+  - { name: kernel.kptr_restrict, value: "2" }
+  - { name: kernel.yama.ptrace_scope, value: "1" }
