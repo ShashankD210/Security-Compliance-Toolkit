@@ -51,14 +51,23 @@
   environment:
     PATH: "{{ ansible_env.PATH }}:/opt/homebrew/bin:/usr/local/bin"
 
-- name: Install Bandit via pip
-  ansible.builtin.command: python3 -m pip install --break-system-packages --ignore-installed bandit
+- name: Check whether Bandit is installed
+  ansible.builtin.command: python3 -m pip show bandit
   become: false
+  environment:
+    PATH: "{{ ansible_env.PATH }}:/opt/homebrew/bin:/usr/local/bin"
+  register: macos_security_bandit_check
+  changed_when: false
+  failed_when: false
+
+- name: Install Bandit via pip when missing
+  ansible.builtin.command: python3 -m pip install --break-system-packages bandit
+  become: false
+  environment:
+    PATH: "{{ ansible_env.PATH }}:/opt/homebrew/bin:/usr/local/bin"
+  when: macos_security_bandit_check.rc != 0
   register: macos_security_bandit_install
-  changed_when: "'Successfully installed' in macos_security_bandit_install.stdout"
-  failed_when: >
-    macos_security_bandit_install.rc != 0 and
-    'already satisfied' not in macos_security_bandit_install.stdout
+  changed_when: macos_security_bandit_install.rc == 0
 
 - name: Check FileVault status
   ansible.builtin.command: fdesetup status
