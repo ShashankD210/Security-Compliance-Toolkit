@@ -9,7 +9,8 @@ to require these exact check names before merge:
 - `windows-native`
 - `macos-native`
 - `trivy`
-- The exact CodeQL default-setup status context displayed in a test pull request (do not guess this name).
+- `Analyze (actions)`
+- `Analyze (python)`
 
 Also enable:
 - Require a pull request before merging.
