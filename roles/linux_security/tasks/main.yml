@@ -84,7 +84,7 @@
 - name: Append auditd status to report
   ansible.builtin.lineinfile:
     path: /var/log/security-toolkit/install-report.md
-    line: "- [{{ ansible_date_time.iso8601 }}] auditd: enabled and started"
+    line: "- [{{ ansible_date_time.iso8601 }}] auditd: {{ 'skipped in container' if linux_security_in_container else 'enabled and started' }}"
     insertafter: EOF
 
 - name: Ensure fail2ban is enabled and running
@@ -97,7 +97,7 @@
 - name: Append fail2ban status to report
   ansible.builtin.lineinfile:
     path: /var/log/security-toolkit/install-report.md
-    line: "- [{{ ansible_date_time.iso8601 }}] fail2ban: enabled and started"
+    line: "- [{{ ansible_date_time.iso8601 }}] fail2ban: {{ 'skipped in container' if linux_security_in_container else 'enabled and started' }}"
     insertafter: EOF
 
 - name: Ensure UFW is enabled
@@ -109,7 +109,7 @@
 - name: Append UFW status to report
   ansible.builtin.lineinfile:
     path: /var/log/security-toolkit/install-report.md
-    line: "- [{{ ansible_date_time.iso8601 }}] ufw: enabled (policy: deny)"
+    line: "- [{{ ansible_date_time.iso8601 }}] ufw: {{ 'skipped in container' if linux_security_in_container else 'enabled (policy: deny)' }}"
     insertafter: EOF
 
 - name: Allow SSH through UFW (adjust port as needed)
@@ -122,7 +122,7 @@
 - name: Append UFW SSH rule to report
   ansible.builtin.lineinfile:
     path: /var/log/security-toolkit/install-report.md
-    line: "- [{{ ansible_date_time.iso8601 }}] ufw: allowed SSH (port 22/tcp)"
+    line: "- [{{ ansible_date_time.iso8601 }}] ufw: {{ 'SSH rule skipped in container' if linux_security_in_container else 'allowed SSH (port 22/tcp)' }}"
     insertafter: EOF
 
 - name: Ensure AppArmor is enabled
@@ -135,7 +135,7 @@
 - name: Append AppArmor status to report
   ansible.builtin.lineinfile:
     path: /var/log/security-toolkit/install-report.md
-    line: "- [{{ ansible_date_time.iso8601 }}] apparmor: enabled and started"
+    line: "- [{{ ansible_date_time.iso8601 }}] apparmor: {{ 'skipped in container' if linux_security_in_container else 'enabled and started' }}"
     insertafter: EOF
 
 - name: Install Trivy (vulnerability scanner)  # noqa: command-instead-of-module
