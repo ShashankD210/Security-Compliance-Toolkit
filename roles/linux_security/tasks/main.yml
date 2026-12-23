@@ -242,7 +242,7 @@
 
 - name: Determine report outcome
   ansible.builtin.set_fact:
-    linux_security_report_status: "{{ 'success' if linux_security_lynis_run.rc == 0 and linux_security_freshclam_run.rc == 0 else 'completed_with_warnings' }}"
+    linux_security_report_status: "{{ 'completed' if linux_security_lynis_run.rc == 0 and linux_security_freshclam_run.rc == 0 else 'completed_with_warnings' }}"
 
 - name: Generate JSON report
   ansible.builtin.command: >
@@ -272,6 +272,8 @@
         'host': os.uname().nodename,
         'script': 'ansible-linux_security',
         'status': '{{ linux_security_report_status }}',
+        'compliance_assessment': 'not_certified',
+        'scope_note': 'Installation and scanner execution status only; not a compliance certification or proof of vulnerability-free state.',
         'checks': [
             {'name': 'lynis', 'exit_code': {{ linux_security_lynis_run.rc | int }}},
             {'name': 'freshclam', 'exit_code': {{ linux_security_freshclam_run.rc | int }}}
@@ -319,7 +321,7 @@
       .scan { margin: 5px 0; padding: 5px; background: #e8f6f3; border-left: 4px solid #1abc9c; }
       .next-step { margin: 5px 0; padding: 5px; background: #fef9e7; border-left: 4px solid #f1c40f; }
       .status { padding: 10px; border-radius: 4px; font-weight: bold; }
-      .success { background: #d5f5e3; color: #27ae60; }
+      .completed { background: #d5f5e3; color: #166534; }
       .warning { background: #fef3c7; color: #92400e; }
       .footer { margin-top: 20px; color: #95a5a6; font-size: 0.9em; }
     </style></head><body>
@@ -327,7 +329,8 @@
     <p class=\"timestamp\">Generated: ''' + datetime.datetime.now().isoformat() + '''</p>
     <p class=\"timestamp\">Host: ''' + os.uname().nodename + '''</p>
     <p class=\"timestamp\">Script: ansible-linux_security</p>
-    <p class=\"status {{ 'success' if linux_security_report_status == 'success' else 'warning' }}\">Status: {{ linux_security_report_status }}</p>
+    <p class=\"status {{ 'completed' if linux_security_report_status == 'completed' else 'warning' }}\">Execution status: {{ linux_security_report_status }}</p>
+    <p class=\"scope\">This records installation and scanner execution only; it is not a compliance certification or proof that the host is vulnerability-free.</p>
     <h2>Installations</h2>
     '''
     for e in entries:
