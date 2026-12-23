@@ -157,8 +157,8 @@
     cmd: >
       set -o pipefail &&
       curl -sfL
-      https://raw.githubusercontent.com/aquasecurity/trivy/{{ linux_security_trivy_version }}/contrib/install.sh
-      | sh -s -- -b /usr/local/bin {{ linux_security_trivy_version }}
+      https://raw.githubusercontent.com/aquasecurity/trivy/v{{ linux_security_trivy_version }}/contrib/install.sh
+      | sh -s -- -b /usr/local/bin v{{ linux_security_trivy_version }}
     executable: /bin/bash
   when: linux_security_trivy_version not in linux_security_trivy_version_check.stdout
 
@@ -179,8 +179,8 @@
     cmd: >
       set -o pipefail &&
       curl -sSfL
-      https://raw.githubusercontent.com/anchore/grype/{{ linux_security_grype_version }}/install.sh
-      | sh -s -- -b /usr/local/bin {{ linux_security_grype_version }}
+      https://raw.githubusercontent.com/anchore/grype/v{{ linux_security_grype_version }}/install.sh
+      | sh -s -- -b /usr/local/bin v{{ linux_security_grype_version }}
     executable: /bin/bash
   when: linux_security_grype_version not in linux_security_grype_version_check.stdout
 
