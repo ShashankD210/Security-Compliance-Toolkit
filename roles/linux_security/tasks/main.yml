@@ -320,6 +320,7 @@
       .next-step { margin: 5px 0; padding: 5px; background: #fef9e7; border-left: 4px solid #f1c40f; }
       .status { padding: 10px; border-radius: 4px; font-weight: bold; }
       .success { background: #d5f5e3; color: #27ae60; }
+      .warning { background: #fef3c7; color: #92400e; }
       .footer { margin-top: 20px; color: #95a5a6; font-size: 0.9em; }
     </style></head><body>
     <h1>Security Toolkit Installation Report</h1>
