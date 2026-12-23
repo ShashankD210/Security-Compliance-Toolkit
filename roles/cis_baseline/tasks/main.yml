@@ -1,0 +1,25 @@
+---
+- name: Validate requested CIS-inspired profile
+  ansible.builtin.assert:
+    that:
+      - cis_baseline_profile in ['level1_server']
+    fail_msg: "Unsupported CIS profile. Currently supported: level1_server."
+
+- name: Apply conservative CIS-inspired kernel parameters
+  ansible.posix.sysctl:
+    name: "{{ item.name }}"
+    value: "{{ item.value }}"
+    state: present
+    sysctl_file: /etc/sysctl.d/60-security-toolkit-cis.conf
+    reload: true
+  loop: "{{ cis_baseline_sysctls }}"
+  when:
+    - ansible_system == 'Linux'
+    - ansible_os_family in ['Debian', 'RedHat', 'Suse']
+
+- name: Record profile scope and benchmark caveat
+  ansible.builtin.debug:
+    msg: >-
+      Applied the toolkit's conservative CIS-inspired Level 1 server subset.
+      This is not a complete CIS benchmark assessment or certification.
+      Validate controls against the current CIS benchmark for this distribution.
