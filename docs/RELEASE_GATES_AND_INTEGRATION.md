@@ -19,7 +19,7 @@ Also enable:
 - Require conversation resolution.
 - Do not allow bypassing these rules except for a documented break-glass administrator.
 
-The repository connection used during this change could not read the branch-protection API (GitHub returned 403, `Resource not accessible by integration`). Therefore this change adds stable checks and documents the required settings, but **does not claim that GitHub is enforcing them**. An owner/admin must apply the settings in Settings -> Branches (or Rules -> Rulesets), then verify the required status-check list against the names above.
+The `main` branch is marked protected, but the only readable active repository ruleset (`DGTS`) currently enforces deletion and non-fast-forward protections; it does not contain required status-check rules. The branch-protection detail endpoint returned 403 (`Resource not accessible by integration`), so the classic protection settings could not be fully inspected. Therefore **the required CI/security checks are not verified as merge gates**. An owner/admin must add the checks above in Settings -> Branches (or Rules -> Rulesets), then verify the required status-check list against the names above.
 
 ## Python dependency policy
 
