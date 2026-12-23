@@ -5,10 +5,10 @@
 Configure the repository's `main` branch protection (or a repository ruleset)
 to require these exact check names before merge:
 
-- `CI / python-and-shell`
-- `CI / windows-native`
-- `CI / macos-native`
-- `Security scanning / trivy`
+- `python-and-shell`
+- `windows-native`
+- `macos-native`
+- `trivy`
 - The exact CodeQL default-setup status context displayed in a test pull request (do not guess this name).
 
 Also enable:
@@ -18,7 +18,7 @@ Also enable:
 - Require conversation resolution.
 - Do not allow bypassing these rules except for a documented break-glass administrator.
 
-The `main` branch is marked protected, but the only readable active repository ruleset (`DGTS`) currently enforces deletion and non-fast-forward protections; it does not contain required status-check rules. The branch-protection detail endpoint returned 403 (`Resource not accessible by integration`), so the classic protection settings could not be fully inspected. Therefore **the required CI/security checks are not verified as merge gates**. An owner/admin must add the checks above in Settings -> Branches (or Rules -> Rulesets), then verify the required status-check list against the names above.
+The `main` branch is protected, but the active `DGTS` ruleset currently enforces deletion and non-fast-forward protections only; it has no required status-check rules. The branch-protection detail endpoint returned 403 (`Resource not accessible by integration`), so classic protection settings could not be fully inspected. Therefore **the required CI/security checks are not enforced as merge gates**. An owner/admin must add the checks above in Settings -> Branches (or Rules -> Rulesets), then verify the required status-check list against the names above.
 
 ## Python dependency policy
 
