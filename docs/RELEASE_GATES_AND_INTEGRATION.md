@@ -21,6 +21,10 @@ Also enable:
 
 The `main` branch is protected, but the active `DGTS` ruleset currently enforces deletion and non-fast-forward protections only; it has no required status-check rules. The branch-protection detail endpoint returned 403 (`Resource not accessible by integration`), so classic protection settings could not be fully inspected. Therefore **the required CI/security checks are not enforced as merge gates**. An owner/admin must add the checks above in Settings -> Branches (or Rules -> Rulesets), then verify the required status-check list against the names above.
 
+## Supply-chain update policy
+
+All GitHub Actions in the repository workflows are pinned to full commit SHAs, and CI enforces this with `scripts/check_action_pins.py`. The Trivy CI image is pinned by OCI digest. Dependabot proposes reviewed action and Python dependency updates; scanner versions should be upgraded only through a reviewed PR that updates the release version, verifies the upstream checksum/Sigstore material, and passes CI. **The host installer paths are not yet fully checksum-verified:** the Linux Ansible role and standalone script still use upstream release-tag installer scripts, while macOS/Windows installers use package managers. Do not claim end-to-end scanner-binary checksum verification until those installer paths are converted to verified release artifacts and tested on their target OSes.
+
 ## Python dependency policy
 
 `requirements-ci.txt` and `requirements-windows-ci.txt` are exact-version input files, not hash locks. The new `Refresh Python dependency locks` workflow runs weekly or manually, uses pinned pip-tools 7.7.0, generates `requirements-ci.lock` and `requirements-windows-ci.lock` with `--generate-hashes`, and opens a review PR rather than pushing lock changes directly to `main`. After that PR is reviewed and merged, switch the CI jobs to `pip install --require-hashes -r requirements-ci.lock` (and the Windows equivalent). Verify the locks install on Linux, Windows, and macOS before treating them as production locks.
