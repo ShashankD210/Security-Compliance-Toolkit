@@ -1,7 +1,15 @@
 ---
-# roles/linux_security/tasks/main.yml
-# Installs and enables the recommended open-source security & compliance
-# baseline on Debian/Ubuntu targets.
+# Installs the Debian/Ubuntu security baseline. Other Linux distributions
+# must use a distribution-specific role rather than partially applying apt tasks.
+- name: Validate supported Linux distribution
+  ansible.builtin.assert:
+    that:
+      - ansible_os_family == 'Debian'
+      - ansible_distribution in ['Debian', 'Ubuntu']
+    fail_msg: >-
+      linux_security currently supports Debian and Ubuntu only. Detected
+      {{ ansible_distribution }} ({{ ansible_os_family }}); refusing to run
+      Debian apt tasks on an unsupported distribution.
 
 - name: Detect Docker container
   ansible.builtin.stat:
