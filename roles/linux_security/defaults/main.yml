@@ -1,4 +1,4 @@
 ---
 # Upgrade deliberately after validating release notes and checksums.
-linux_security_trivy_version: "v0.77.0"
-linux_security_grype_version: "v0.124.0"
+linux_security_trivy_version: "0.77.0"
+linux_security_grype_version: "0.124.0"
